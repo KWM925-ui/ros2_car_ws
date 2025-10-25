@@ -1,0 +1,177 @@
+# config/robot_params.yaml
+robot_competition:
+
+  states_steps:
+    ros__parameters:
+      topics:
+        cmd_vel: /cmd_vel
+        odom: /odometry/filtered
+        qr_code: /qr_code
+        arm_command: /arm_command
+        arm_completed: /arm_action_completed
+        detected_color: /detected_color
+        circle_position: /circle_position
+      timer_ms: 50
+
+      # 绝对坐标（m, m, rad）
+      positions:
+        start:            [0.0,   0.0,    0.0]
+        qr_code:          [0.65,  0.0,    0.0]
+        material_before:  [1.60,  0.0,    0.0]
+        turn_1:           [1.85,  0.0,   -1.5708]   # -pi/2
+        process_before:   [1.85, -1.015, -1.5708]
+        turn_2:           [1.85, -2.03,  -3.1416]
+        storage_before:   [0.95, -2.03,  -3.1416]
+        turn_3:           [0.05, -2.03,   3.1416]
+
+      lateral_shift_m: 0.135
+
+      # “走到点”控制参数
+      move_ctrl:
+        max_lin: 0.30
+        mid_lin: 0.15
+        low_lin: 0.05
+        dist_slow1: 0.30
+        dist_slow2: 0.10
+        angle_kp_large: 0.80
+        angle_kp_small: 1.20
+        max_ang: 1.0
+        pos_tol: 0.03
+        yaw_switch: 0.20
+
+      # 搜索色环（v*t）
+      color_search:
+        step_speed: 0.15        # m/s 对应 150mm/s
+        step_time: 1.0          # s  → 150mm
+        diff_min: 0
+        diff_max: 2
+
+      # 微调（像素目标 & v*t）
+      circle_adjust:
+        target_px: [320.0, 200.0]
+        tol_px: 10.0
+        step_speed_xy: 0.02     # m/s
+        step_time: 0.5          # s → 10mm
+        use_time_based_sideways: false  # 把横移135mm改成v*t时设true
+        sideways_speed: 0.15
+        sideways_time_for_135: 0.9     # 0.15*0.9 ≈ 0.135m
+
+      timeouts:
+        qr_read_s: 10.0
+        pick_batch_s: 60.0
+        arm_action_s: 30.0
+
+  arm_control:
+    ros__parameters:
+      topics:
+        arm_command: /arm_command
+        arm_status: /arm_status
+        arm_completed: /arm_action_completed
+        detected_color: /detected_color
+      serial:
+        device: /dev/ttyUSB2
+        baud: 115200
+      initial:
+        platform_addition: 1
+        lift_height: 0
+        grip_state: 1
+      durations_s:
+        pick_wait_timeout: 30.0
+        pick_lift_up: 1.5
+        jiazhu1: 2.0
+        pick_grip: 1.0
+        rotate_to_process: 1.5
+        turntable_rotate: 1.5
+        place_release: 0.75
+        pick_from_process_lift: 1.0
+        pick_from_process_grip: 1.5
+        wait_after_lift: 0.5
+        pick_from_process_rotate: 1.0
+        place_to_storage_lift: 2.0
+        jiazhu3: 1.0
+        batch_complete_wait: 2.0
+        finish_wait: 2.0
+      servo:
+        height_pick: -20
+        height_carry: 40
+        height套上: 30
+        height_release: -20
+
+  see_color:
+    ros__parameters:
+      topics:
+        image: /local_camera_2/image_raw
+        output: /detected_color
+      roi:
+        width_frac: 0.333
+        height_frac: 0.333
+        cx_frac: 0.5
+        cy_frac: 0.5
+      score_threshold: 0.10
+      hsv:
+        red1_lower:  [0,   100, 100]
+        red1_upper:  [10,  255, 255]
+        red2_lower:  [160, 100, 100]
+        red2_upper:  [180, 255, 255]
+        green_lower: [40,  100, 100]
+        green_upper: [80,  255, 255]
+        blue_lower:  [100, 100, 100]
+        blue_upper:  [130, 255, 255]
+
+  color_circle:
+    ros__parameters:
+      topics:
+        image:  /local_camera_2/image_raw
+        output: /circle_position
+      preproc:
+        blur_kernel: 9      # 必须为正的奇数（如 3/5/7/9）
+        sigma_x: 2.0
+        sigma_y: 2.0
+      hough:
+        dp: 1.0             # 原硬编码=1.0
+        minDist_divisor: 8.0  # 原硬编码= gray.rows / 8
+        param1: 100.0        # Canny 高阈值（低阈值=其一半）
+        param2: 30.0         # 累加器阈值（越小越容易出假圈）
+        minRadius: 20
+        maxRadius: 100
+
+  #camera_driver:
+    #ros__parameters:
+      #cam1_index: 0
+      #cam2_index: 1
+      #width: 640
+      #height: 480
+      #fps: 30
+      #topics:
+      #  cam1: /local_camera_1/image_raw
+      #  cam2: /local_camera_2/image_raw
+
+  qr_code_get:
+    ros__parameters:
+      topics:
+        image: /local_camera_1/image_raw
+        output: /qr_code
+
+  qudon:
+    ros__parameters:
+      topics:
+        cmd_vel: /cmd_vel
+      serial:
+        device: /dev/ttyUSB3
+        baud: 115200
+        vtime_ds: 10
+
+  #get_imu_data:
+    #ros__parameters:
+     # serial:
+      #  device: /dev/ttyUSB1
+     #  baud: 115200
+     # topics:
+      #  imu: /imu/data
+      #  wheel_odom: /wheel/odom
+      #  odom_raw: /odom
+     # frames:
+      #  base: base_link
+      #  odom: odom
+       # imu: imu_link
+     # rate_hz: 50
